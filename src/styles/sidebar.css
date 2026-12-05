@@ -2,6 +2,7 @@
   min-height: 100vh;
   background: var(--bg-primary);
   color: var(--text-primary);
+  align-items: flex-start;
 }
 
 .content {
@@ -13,6 +14,9 @@
 .main-area,
 .app-shell.sidebar-collapsed .main-area {
   margin-left: 0;
+  min-height: 100vh;
+  height: auto;
+  overflow: visible;
 }
 
 .app-loading-state {
@@ -130,8 +134,6 @@
 .local-status b { color: var(--text-primary); font-size: 12px; }
 .local-status small { color: var(--text-secondary); font-size: 11px; }
 .status-dot { background: var(--status-success); box-shadow: 0 0 0 4px rgb(52 213 165 / 12%), 0 0 12px rgb(52 213 165 / 55%); }
-.version { margin: 8px 11px 0; color: #64799b; }
-
 .sidebar-collapse-button {
   justify-content: flex-start;
   margin-top: 4px;
@@ -156,10 +158,11 @@
   margin-top: 0;
   border: 1px solid var(--border-default);
   background: #17233d;
-  color: #c5d6ed;
-  font-size: 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
 }
 
+.sidebar-logout-button .nav-icon { color: var(--accent-cyan); font-size: 17px; }
 .sidebar-logout-button:hover { border-color: rgb(38 218 239 / 40%); background: #1a2a45; color: var(--accent-cyan); }
 
 .sidebar-collapsed .sidebar {
@@ -171,12 +174,10 @@
 .sidebar-collapsed .brand-copy,
 .sidebar-collapsed .nav-item:not(.sidebar-collapse-button),
 .sidebar-collapsed .local-status span:last-child,
-.sidebar-collapsed .version,
 .sidebar-collapsed .sidebar-collapse-button { font-size: 0; }
 .sidebar-collapsed .nav-item { justify-content: center; gap: 0; padding-inline: 0; }
 .sidebar-collapsed .local-status { justify-content: center; padding-inline: 0; }
 .sidebar-collapsed .sidebar-collapse-button .nav-icon { font-size: 16px; }
-.sidebar-collapsed .sidebar-logout-button .nav-icon { font-size: 18px; }
 
 .local-status, .nav-item, .sidebar-collapse-button { cursor: default; }
 .nav-item, .sidebar-collapse-button { cursor: pointer; }
@@ -204,16 +205,22 @@
   .sidebar-bottom { grid-template-columns: 1fr auto; align-items: center; }
   .local-status { margin: 0; padding: 8px; }
   .sidebar-bottom > .nav-item { width: auto; }
-  .sidebar-bottom > .version { display: none; }
   .sidebar-collapsed .brand { justify-content: flex-start; }
   .sidebar-collapsed .brand-copy { display: grid; }
   .sidebar-collapsed .nav-item:not(.sidebar-collapse-button) { justify-content: flex-start; gap: 13px; padding-inline: 12px; font-size: 14px; }
   .sidebar-collapsed .local-status span:last-child { display: grid; font-size: initial; }
   .sidebar-collapsed .sidebar-collapse-button { justify-content: center; width: 42px; font-size: 0; }
   .sidebar-bottom > .sidebar-logout-button { grid-column: 1 / -1; width: 100%; justify-content: center; }
+  .sidebar-collapsed .sidebar-bottom > .sidebar-logout-button { justify-content: center; gap: 0; padding-inline: 0; font-size: 0; }
+  .sidebar-collapsed .sidebar-bottom > .sidebar-logout-button .nav-icon { width: auto; flex-basis: auto; font-size: 17px; }
 }
 
-.sidebar-collapsed .sidebar .sidebar-bottom .sidebar-logout-button { justify-content: center; padding-inline: 3px; font-size: 9px; }
+.sidebar-collapsed .sidebar .sidebar-bottom .sidebar-logout-button { justify-content: center; gap: 0; padding-inline: 3px; font-size: 0; }
+.sidebar-collapsed .sidebar .sidebar-bottom .sidebar-logout-button .nav-icon { font-size: 20px; }
+
+@media (max-width: 680px) {
+  .sidebar-collapsed .sidebar .sidebar-bottom .sidebar-logout-button .nav-icon { font-size: 17px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .sidebar, .nav-item { transition: none; }

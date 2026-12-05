@@ -1,4 +1,4 @@
-/* Shared layout adjustments; component-specific breakpoints live beside their styles. */
+﻿/* Shared layout adjustments; component-specific breakpoints live beside their styles. */
 @media (max-width: 1280px) {
   .content { padding-inline: 28px; }
   .regression-layout { min-width: 0; }
@@ -9,10 +9,10 @@
   .content { padding: 25px 20px; }
   .page-heading { gap: 14px; }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .dashboard-grid { grid-template-columns: 1fr; }
   .quick-actions { grid-template-columns: 1fr; }
   .transfer-layout { grid-template-columns: minmax(0, 1fr); }
   .transfer-layout-backups > .transfer-side-stack { max-width: none; }
+  .transfer-side-stack { grid-template-columns: minmax(0, 1fr); }
   .run-summary { grid-template-columns: repeat(5, minmax(120px, 1fr)); }
 }
 
@@ -24,9 +24,8 @@
   .page-heading h1 { font-size: 25px; }
   .page-heading p { font-size: 12px; }
   .stats-grid { gap: 8px; }
-  .dashboard-grid { gap: 10px; }
   .run-summary { grid-template-columns: repeat(5, minmax(108px, 1fr)); }
-  .run-table-wrap { max-width: calc(100vw - 28px); }
+  .run-table-wrap { max-width: calc(100vw - 28px); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; }
   .run-table-header, .run-table-row { min-width: 860px; }
   .run-header-actions .button { min-height: 34px; padding-inline: 9px; font-size: 11px; }
   .footer { margin-top: 18px; }
@@ -40,5 +39,6 @@
   .run-detail-heading { gap: 10px; }
   .run-detail-heading h2 { font-size: 18px; }
   .run-summary { grid-template-columns: repeat(5, minmax(100px, 1fr)); }
-  .run-table-wrap { max-width: calc(100vw - 20px); }
+  .run-table-wrap { max-width: calc(100vw - 20px); overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: thin; }
 }
+

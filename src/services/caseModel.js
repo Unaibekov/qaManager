@@ -1,4 +1,4 @@
-const stepFields = ['id', 'title', 'kind', 'platforms', 'note', 'systems', 'automation', 'sourceNumber', 'sourceRow', 'sheet', 'sourceId', 'importReview'];
+const stepFields = ['id', 'title', 'kind', 'platforms', 'note', 'systems', 'automation', 'sourceNumber', 'sourceRow', 'sheet', 'sourceId', 'importReview', 'cft'];
 
 export const CATALOGS = [
   { id: 'mobile', label: 'Мобильное приложение', shortLabel: 'Мобильное приложение' },

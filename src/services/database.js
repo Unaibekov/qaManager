@@ -93,20 +93,14 @@ export const repository = {
   async getRegressions() {
     const runs = await all(STORES.regressions);
     const cleaned = runs.map(run => {
-      const record = cleanRegression(run);
-      const cases = record.cases;
+      const cases = run.cases || [];
       const platforms = cases.flatMap(item => item.platforms || item.steps?.flatMap(step => step.platforms || []) || []);
-      return { ...record, catalogType: run.catalogType || cases.find(item => item.catalogType)?.catalogType || catalogTypeFromPlatforms(platforms) };
+      return {
+        ...run,
+        cases: cases.map(cleanRunCase),
+        catalogType: run.catalogType || cases.find(item => item.catalogType)?.catalogType || catalogTypeFromPlatforms(platforms),
+      };
     });
-    if (JSON.stringify(cleaned) !== JSON.stringify(runs)) {
-      const db = await database();
-      await new Promise((resolve, reject) => {
-        const tx = db.transaction(STORES.regressions, 'readwrite');
-        const store = tx.objectStore(STORES.regressions);
-        store.clear(); cleaned.forEach(item => store.put(item));
-        tx.oncomplete = resolve; tx.onerror = () => reject(tx.error);
-      });
-    }
     return cleaned.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   },
   saveRegression(regression) { return put(STORES.regressions, regression); },
@@ -127,8 +121,31 @@ export const repository = {
       tx.onabort = () => reject(tx.error || new Error('Не удалось удалить регресс.'));
     });
   },
-  async getResults(regressionId) { return (await all(STORES.results)).filter(r => r.regressionId === regressionId); },
+  async getResults(regressionId) {
+    const db = await database();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORES.results, 'readonly');
+      const store = tx.objectStore(STORES.results);
+      const request = store.index('regressionId').getAll(regressionId);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+      tx.onabort = () => reject(tx.error || new Error('Не удалось загрузить результаты регресса.'));
+    });
+  },
   saveResult(result) { return put(STORES.results, result); },
+  async saveResults(results) {
+    if (!results.length) return;
+    const db = await database();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORES.results, 'readwrite');
+      const store = tx.objectStore(STORES.results);
+      results.forEach(result => store.put(result));
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('Не удалось сохранить результаты.'));
+    });
+  },
+  deleteResult(id) { return run(STORES.results, 'readwrite', store => store.delete(id)); },
   async getAssets() {
     const assets = await all(STORES.assets);
     const retained = assets.filter(asset => asset.source === 'user' || asset.source === 'catalog');
