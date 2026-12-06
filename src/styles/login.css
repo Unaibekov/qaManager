@@ -5,7 +5,7 @@
   overflow: hidden;
   padding: clamp(24px, 6vw, 72px);
   background-color: #080d19;
-  background-image: url('/images/bug-hunters-background.jpg');
+  background-image: url("/images/bug-hunters-background.jpg");
   background-position: center;
   background-repeat: no-repeat;
   background-size: cover;
@@ -14,7 +14,12 @@
 .login-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgb(5 9 20 / 30%), rgb(5 9 20 / 18%) 48%, rgb(5 9 20 / 55%));
+  background: linear-gradient(
+    180deg,
+    rgb(5 9 20 / 30%),
+    rgb(5 9 20 / 18%) 48%,
+    rgb(5 9 20 / 55%)
+  );
 }
 
 .login-content {
@@ -51,34 +56,157 @@
   background: linear-gradient(108deg, #26daef 0%, #8a68ff 54%, #ed5ecb 100%);
   color: #071323;
   font: 700 17px/1 var(--font-sans);
-  box-shadow: 0 0 28px rgb(38 218 239 / 25%), 0 0 34px rgb(166 107 255 / 20%), 0 8px 28px rgb(0 0 0 / 30%);
+  box-shadow:
+    0 0 28px rgb(38 218 239 / 25%),
+    0 0 34px rgb(166 107 255 / 20%),
+    0 8px 28px rgb(0 0 0 / 30%);
   cursor: pointer;
-  transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    filter 150ms ease;
 }
 
-.login-button:hover { transform: translateY(-2px); filter: brightness(1.08); box-shadow: 0 0 38px rgb(38 218 239 / 38%), 0 0 42px rgb(166 107 255 / 34%), 0 12px 32px rgb(0 0 0 / 36%); }
-.login-button:active { transform: translateY(0); }
-.login-button:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+.login-button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow:
+    0 0 38px rgb(38 218 239 / 38%),
+    0 0 42px rgb(166 107 255 / 34%),
+    0 12px 32px rgb(0 0 0 / 36%);
+}
+.login-button:active {
+  transform: translateY(0);
+}
+.login-button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 4px;
+}
 
 @keyframes login-arrive {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @media (max-width: 600px) {
-  .login-screen { min-height: 100vh; min-height: 100svh; padding: 22px; background-position: 53% center; }
-  .login-content { inset-inline: 18px; bottom: max(28px, env(safe-area-inset-bottom)); width: calc(100% - 36px); gap: 20px; }
-  .login-logo { width: min(100%, 520px); }
-  .login-button { min-height: 50px; min-width: 170px; font-size: 16px; }
+  .login-screen {
+    min-height: 100vh;
+    min-height: 100svh;
+    padding: 22px;
+    background-position: 53% center;
+  }
+  .login-content {
+    inset-inline: 18px;
+    bottom: max(28px, env(safe-area-inset-bottom));
+    width: calc(100% - 36px);
+    gap: 20px;
+  }
+  .login-logo {
+    width: min(100%, 520px);
+  }
+  .login-button {
+    min-height: 50px;
+    min-width: 170px;
+    font-size: 16px;
+  }
 }
 
 @media (max-height: 500px) and (orientation: landscape) {
-  .login-content { inset-inline: 16px; bottom: 18px; width: min(calc(100% - 32px), 720px); gap: 12px; }
-  .login-logo { max-height: 62svh; }
-  .login-button { min-height: 44px; }
+  .login-content {
+    inset-inline: 16px;
+    bottom: 18px;
+    width: min(calc(100% - 32px), 720px);
+    gap: 12px;
+  }
+  .login-logo {
+    max-height: 62svh;
+  }
+  .login-button {
+    min-height: 44px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .login-content { animation: none; }
-  .login-button { transition: none; }
+  .login-content {
+    animation: none;
+  }
+  .login-button {
+    transition: none;
+  }
+}
+
+.login-modal-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 24px;
+  background: rgb(5 9 20 / 75%);
+}
+.login-modal {
+  width: min(100%, 460px);
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 20px 55px rgb(0 0 0 / 35%);
+}
+.login-modal h1 {
+  margin: 4px 0 20px;
+  font-size: 24px;
+}
+.login-modal form {
+  display: grid;
+  gap: 16px;
+}
+.login-app-name {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.login-roles {
+  display: grid;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.login-roles legend {
+  margin-bottom: 8px;
+}
+.login-roles label {
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.login-roles small {
+  display: block;
+  margin-left: 22px;
+  color: var(--muted);
+}
+.login-password {
+  display: flex;
+  gap: 8px;
+}
+.login-password input {
+  flex: 1;
+  min-width: 0;
+}
+.login-password button {
+  border: 0;
+  background: transparent;
+  color: var(--purple);
+}
+.login-submit {
+  width: 100%;
 }

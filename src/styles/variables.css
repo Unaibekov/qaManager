@@ -15,8 +15,8 @@
   --status-neutral: #94a8c8;
 
   /* Shared UI tokens */
-  --font-sans: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
