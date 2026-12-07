@@ -134,7 +134,7 @@ export default function CaseCatalog({
   }
 
   function open(testCase) {
-    if (!canEdit) return;
+    if (!canEdit || !activeCatalog) return;
     const catalogType = testCase?.catalogType || activeCatalog;
     const selectedPlatforms = testCase?.platforms || [];
     const steps = testCase
@@ -483,43 +483,52 @@ export default function CaseCatalog({
           ))}
         </div>
       </div>
-      <div className="catalog-list-heading">
-        <div className="catalog-list-title">
-          <h2>
-            {catalogs.find((catalog) => catalog.id === activeCatalog)?.label}
-          </h2>
-          <span className="count-pill">{filtered.length}</span>
-        </div>
-        <div className="catalog-toolbar">
-          <label className="catalog-search">
-            <span>⌕</span>
-            <input
-              aria-label="Поиск тестов"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Поиск тестов..."
-            />
-          </label>
-          <button
-            className="button button-secondary collapse-all-button"
-            disabled={!filtered.length}
-            onClick={toggleAllCases}
-          >
-            {allVisibleCollapsed ? "Развернуть все" : "Свернуть все"}
-          </button>
-          {canEdit && (
+      {catalogs.length > 0 && (
+        <div className="catalog-list-heading">
+          <div className="catalog-list-title">
+            <h2>
+              {catalogs.find((catalog) => catalog.id === activeCatalog)?.label}
+            </h2>
+            <span className="count-pill">{filtered.length}</span>
+          </div>
+          <div className="catalog-toolbar">
+            <label className="catalog-search">
+              <span>⌕</span>
+              <input
+                aria-label="Поиск тестов"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Поиск тестов..."
+              />
+            </label>
             <button
-              className="button button-primary"
-              onClick={() => open(null)}
+              className="button button-secondary collapse-all-button"
+              disabled={!filtered.length}
+              onClick={toggleAllCases}
             >
-              Добавить тест
+              {allVisibleCollapsed ? "Развернуть все" : "Свернуть все"}
             </button>
-          )}
+            {canEdit && (
+              <button
+                className="button button-primary"
+                onClick={() => open(null)}
+              >
+                Добавить тест
+              </button>
+            )}
+          </div>
         </div>
-      </div>
+      )}
       {catalogCases.length === 0 ? (
         <div className="panel catalog-empty-panel">
-          <EmptyState icon="☷" title="В этом каталоге пока нет тестов" />
+          <EmptyState
+            icon="☷"
+            title={
+              catalogs.length
+                ? "В этом каталоге пока нет тестов"
+                : "Каталогов пока нет"
+            }
+          />
         </div>
       ) : (
         <div className="case-list">

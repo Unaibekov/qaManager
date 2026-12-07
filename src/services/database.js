@@ -382,9 +382,10 @@ export const repository = {
       let catalogs;
       request.onsuccess = () => {
         const records = request.result;
-        catalogs = records.length
-          ? records
-          : CATALOGS.map((catalog, order) => ({ ...catalog, order }));
+        catalogs =
+          records.length || window.location.protocol === "bughunters:"
+            ? records
+            : CATALOGS.map((catalog, order) => ({ ...catalog, order }));
         catalogs = catalogs.map((catalog) =>
           catalog.id === "web" && catalog.label === "Веб и мобильный Safari"
             ? {

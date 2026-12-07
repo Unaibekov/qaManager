@@ -1,0 +1,169 @@
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-cyrillic.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-cyrillic-ext.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range:
+    U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
+}
+html {
+  font-size: 100%;
+}
+body {
+  font-family: var(--font-sans);
+  font-size: var(--font-base);
+  line-height: var(--line-body);
+}
+button,
+input,
+textarea,
+select {
+  font-family: inherit;
+}
+.page-heading h1,
+.regressions-page-heading h1,
+.catalog-page-heading h1,
+.knowledge-page-heading h1,
+.login-modal h1 {
+  font-family: var(--font-display);
+  font-size: var(--font-page);
+  line-height: 1.25;
+  font-weight: 700;
+}
+.catalog-list-title h2,
+.knowledge-content-heading h2,
+.run-detail-heading h2,
+.modal-heading h2 {
+  font-family: var(--font-display);
+  font-size: var(--font-xl);
+  line-height: 1.3;
+  font-weight: 600;
+}
+.case-collapse-title,
+.run-group-title-toggle h3,
+.history-run-card-title,
+.knowledge-entry-toggle {
+  font-size: var(--font-lg);
+  line-height: 1.35;
+  font-weight: 600;
+}
+.catalog-step-content p,
+.run-table-row .run-table-step > b,
+.knowledge-entry p,
+.comment-view-text,
+.app-dialog-message {
+  font-size: var(--font-base);
+  line-height: 1.55;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.run-table-header > b,
+.run-table-status,
+.field-label,
+.login-roles legend {
+  font-size: var(--font-ui);
+  line-height: var(--line-ui);
+}
+.run-table-structural.run-subheading {
+  font-size: var(--font-base);
+  line-height: var(--line-ui);
+  font-weight: 600;
+}
+.nav-item {
+  font-size: clamp(0.9375rem, 0.9rem + 0.1vw, 1rem);
+  line-height: var(--line-ui);
+  font-weight: 500;
+  min-height: 2.75rem;
+  height: auto;
+}
+.sidebar-collapsed .nav-item:not(.sidebar-collapse-button),
+.sidebar-collapsed .sidebar-collapse-button {
+  font-size: 0;
+}
+.button,
+.status-picker-trigger {
+  font-size: var(--font-ui);
+  line-height: 1.35;
+  font-weight: 500;
+  min-height: 2.5rem;
+  height: auto;
+}
+.field-label
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.field-label textarea,
+.field-label select,
+.login-password input,
+.app-dialog-input {
+  font-size: 1rem;
+  line-height: var(--line-ui);
+  min-height: 2.5rem;
+}
+.run-summary-card span,
+.run-summary-card small,
+.history-run-card-date,
+.catalog-tab small,
+.local-status small,
+.knowledge-empty {
+  font-size: var(--font-sm);
+  line-height: var(--line-ui);
+}
+.catalog-tab b,
+.knowledge-tab {
+  font-size: var(--font-base);
+  line-height: var(--line-ui);
+  font-weight: 600;
+}
+.run-summary-card b,
+.run-completion-heading b {
+  font-size: var(--font-metric);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.run-table-step-number,
+.count-pill,
+.history-run-card-date {
+  font-variant-numeric: tabular-nums;
+}
+pre,
+.run-log-preview pre,
+.knowledge-log-preview pre {
+  font-family: var(--font-mono);
+  font-size: var(--font-sm);
+  line-height: 1.55;
+}
+.sidebar .brand,
+.case-collapse-title,
+.catalog-list-title h2,
+.run-detail-heading h2 {
+  font-family: var(--font-display);
+}
+.catalog-tab b,
+.run-table-row .run-table-step > b {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.catalog-tab,
+.status-picker-trigger {
+  height: auto;
+}

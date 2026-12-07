@@ -12,6 +12,7 @@ import "./styles/transfer.css";
 import "./styles/responsive.css";
 import "./styles/animations.css";
 import "./styles/login.css";
+import "./styles/typography.css";
 
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>

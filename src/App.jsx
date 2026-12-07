@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import CaseCatalog from "./components/CaseCatalog.jsx";
+import BugLogo from "./components/BugLogo.jsx";
 
 import { useAppData } from "./hooks/useAppData.js";
 import LoginPage from "./features/auth/LoginPage.jsx";
@@ -77,7 +78,9 @@ function AdminApp() {
     <div className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark">Q</span>
+          <span className="brand-mark">
+            <BugLogo />
+          </span>
           <span className="brand-copy">
             <span className="brand-label">
               BUG <b>HUNTERS</b>
@@ -115,36 +118,82 @@ function AdminApp() {
             ))}
         </nav>
         <div className="sidebar-bottom">
-          <div
-            className="local-status"
-            title={
-              canEdit
-                ? "Администратор · Полный доступ"
-                : "Гость · Только чтение"
-            }
-          >
-            <span aria-hidden="true">{canEdit ? "◆" : "◉"}</span>
-            {!sidebarCollapsed && (
-              <span>
-                <b>{canEdit ? "Администратор" : "Гость"}</b>
-                <small>{canEdit ? "Полный доступ" : "Только чтение"}</small>
-              </span>
+          <div className="sidebar-profile">
+            <span
+              className="sidebar-profile-role"
+              title={canEdit ? "Администратор" : "Гость"}
+            >
+              {canEdit ? (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              ) : (
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              )}
+              <span>{canEdit ? "Администратор" : "Гость"}</span>
+            </span>
+            {canEdit && (
+              <button
+                type="button"
+                className="sidebar-profile-action sidebar-profile-settings"
+                title="Изменить пароль"
+                aria-label="Изменить пароль"
+                onClick={() => setPasswordDialogOpen(true)}
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 0 0-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 0 0-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 0 0-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 0 0-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35A1.724 1.724 0 0 0 5.383 7.75c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.064Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
             )}
-          </div>
-          {canEdit && (
             <button
               type="button"
-              className="nav-item"
-              title="Изменить пароль"
-              aria-label="Изменить пароль"
-              onClick={() => setPasswordDialogOpen(true)}
+              className="sidebar-profile-action sidebar-profile-logout"
+              title="Выйти"
+              aria-label="Выйти"
+              onClick={logout}
             >
-              <span className="nav-icon" aria-hidden="true">
-                ⚿
-              </span>
-              Изменить пароль
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M10 4H5v16h5M14 8l4 4-4 4M8 12h10" />
+              </svg>
             </button>
-          )}
+          </div>
           <button
             type="button"
             className="nav-item sidebar-collapse-button"
@@ -154,18 +203,6 @@ function AdminApp() {
           >
             <span className="nav-icon">{sidebarCollapsed ? "»" : "«"}</span>
             {sidebarCollapsed ? "Развернуть меню" : "Свернуть меню"}
-          </button>
-          <button
-            type="button"
-            className="nav-item sidebar-logout-button"
-            aria-label="Выйти на экран авторизации"
-            title={sidebarCollapsed ? "Выйти" : undefined}
-            onClick={logout}
-          >
-            <span className="nav-icon" aria-hidden="true">
-              ↪
-            </span>
-            {"Выйти"}
           </button>
         </div>
       </aside>

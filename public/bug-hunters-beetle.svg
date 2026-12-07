@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Bug Hunters">
+  <defs>
+    <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#08F5ED"/><stop offset=".55" stop-color="#168CFF"/><stop offset="1" stop-color="#AD43FF"/>
+    </linearGradient>
+  </defs>
+  <g fill="none" stroke="url(#neon)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M51 29Q45 13 32 12M77 29Q83 13 96 12"/>
+    <path d="M36 53 19 46 12 33M33 70 15 74 8 85M38 87 23 98 19 114M92 53 109 46 116 33M95 70 113 74 120 85M90 87 105 98 109 114"/>
+  </g>
+  <g fill="url(#neon)">
+    <path d="M43 43a21 21 0 0 1 42 0v3H43z"/>
+    <path d="M60 53H46Q32 53 32 69v9q0 28 28 39zM68 53h14q14 0 14 16v9q0 28-28 39z"/>
+  </g>
+</svg>

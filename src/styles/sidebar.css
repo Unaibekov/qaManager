@@ -73,15 +73,9 @@
 .brand-mark {
   width: 38px;
   height: 38px;
-  border-radius: 11px;
-  background: linear-gradient(
-    140deg,
-    var(--accent-cyan),
-    #1689bf 52%,
-    var(--accent-purple)
-  );
-  color: #071323;
-  box-shadow: 0 0 18px rgb(38 218 239 / 20%);
+  flex: 0 0 38px;
+  background: transparent;
+  box-shadow: none;
 }
 
 .brand-copy {
@@ -250,6 +244,77 @@
 }
 .sidebar-collapsed .sidebar-collapse-button .nav-icon {
   font-size: 16px;
+}
+
+.sidebar-profile {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 0;
+  border-block: 1px solid var(--border-default);
+}
+.sidebar-profile-role {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  color: var(--text-primary);
+  font-size: var(--font-ui);
+  font-weight: 500;
+}
+.sidebar-profile-role span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sidebar-profile svg {
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+}
+.sidebar-profile-role svg {
+  color: var(--accent-cyan);
+}
+.sidebar-profile-action {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.sidebar-profile-settings:hover {
+  color: var(--accent-cyan);
+}
+.sidebar-profile-logout:hover {
+  color: var(--status-failed);
+}
+.sidebar-profile-action:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+.sidebar .sidebar-bottom .sidebar-collapse-button {
+  border-color: transparent;
+  background: transparent;
+}
+.sidebar .sidebar-bottom .sidebar-collapse-button:hover {
+  border-color: transparent;
+  background: rgb(38 218 239 / 4%);
+}
+.sidebar-collapsed .sidebar-profile {
+  flex-direction: column;
+}
+.sidebar-collapsed .sidebar-profile-role {
+  flex: none;
+}
+.sidebar-collapsed .sidebar-profile-role span {
+  display: none;
 }
 
 .local-status,

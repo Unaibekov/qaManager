@@ -1,4 +1,77 @@
 ﻿/* Shared layout adjustments; component-specific breakpoints live beside their styles. */
+.app-shell {
+  min-width: 0;
+}
+.main-area {
+  min-width: 0;
+  flex: 1;
+}
+.content {
+  width: 100%;
+  max-width: var(--layout-content);
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+.content:has(.regression-layout) {
+  max-width: var(--layout-wide-content);
+}
+@media (min-width: 681px) {
+  .sidebar {
+    width: var(--layout-sidebar);
+    flex-shrink: 0;
+  }
+  .sidebar-collapsed .sidebar {
+    width: 78px;
+  }
+}
+.page-heading h1,
+.regressions-page-heading h1,
+.catalog-page-heading h1,
+.knowledge-page-heading h1 {
+  font-size: var(--layout-heading);
+}
+.nav-item {
+  font-size: clamp(0.875rem, 0.82rem + 0.18vw, 1rem);
+}
+.button {
+  min-height: var(--layout-control);
+}
+.run-overview-panel,
+.run-test-panel,
+.regression-layout {
+  min-width: 0;
+}
+.run-summary {
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: var(--layout-gap);
+}
+.run-table-wrap {
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.run-table {
+  width: max(100%, 54rem);
+}
+.run-header-actions {
+  flex-wrap: wrap;
+}
+.modal-backdrop,
+.login-modal-backdrop {
+  padding: var(--layout-gutter);
+}
+.edit-modal,
+.login-modal {
+  max-width: min(100%, 48rem);
+  max-height: calc(100dvh - 2 * var(--layout-gutter));
+  overflow-y: auto;
+}
+.case-editor-modal,
+.run-attachment-modal {
+  max-width: min(100%, 76rem);
+}
+
 @media (max-width: 1280px) {
   .content {
     padding-inline: 28px;
@@ -34,7 +107,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .run-summary {
-    grid-template-columns: repeat(5, minmax(120px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
   }
 }
 
@@ -63,7 +136,7 @@
     gap: 8px;
   }
   .run-summary {
-    grid-template-columns: repeat(5, minmax(108px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr));
   }
   .run-table-wrap {
     max-width: calc(100vw - 28px);
@@ -106,7 +179,7 @@
     font-size: 18px;
   }
   .run-summary {
-    grid-template-columns: repeat(5, minmax(100px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
   }
   .run-table-wrap {
     max-width: calc(100vw - 20px);

@@ -762,6 +762,12 @@
 .case-collapse-toggle:hover .case-collapse-title {
   color: var(--accent-cyan);
 }
+.case-title-heading .case-collapse-title {
+  color: var(--accent-cyan);
+}
+.case-title-heading .case-collapse-toggle:hover .case-collapse-title {
+  color: #16b6c9;
+}
 .case-comment-indicator {
   flex: 0 0 21px;
   width: 21px;

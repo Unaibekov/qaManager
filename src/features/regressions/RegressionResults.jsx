@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useAppDialog } from "../../components/AppDialog.jsx";
 import { makeId } from "../../services/database.js";
 import { fileAsDataUrl } from "../../utils/files.js";
@@ -10,10 +10,12 @@ export default function RegressionResults({
   groups,
   results,
   selected,
+  statusFilter,
   onSave,
   onSaveGroup,
 }) {
   const { alert: showAlert } = useAppDialog();
+  const headerRef = useRef(null);
   const [expandedCompletedGroups, setExpandedCompletedGroups] = useState(
     () => new Set(),
   );
@@ -38,18 +40,36 @@ export default function RegressionResults({
       ? inferredPlatforms
       : ["WEB"];
   const gridStyle = {
-    gridTemplateColumns: `minmax(0, 1fr) repeat(${columns.length}, 150px) 80px`,
+    gridTemplateColumns: `minmax(24rem, 1fr) repeat(${columns.length}, var(--layout-platform)) 5rem`,
   };
+  const tableMinWidth = `calc(29rem + ${columns.map(() => "var(--layout-platform)").join(" + ")})`;
+  function matchesStep(step) {
+    if (step.kind === "heading" || step.kind === "separator") return false;
+    if (!statusFilter) return true;
+    return columns.some((platform) => {
+      if (step.platforms?.length && !step.platforms.includes(platform))
+        return false;
+      const status = resultByCasePlatform.get(`${step.id}:${platform}`)?.status;
+      return (
+        (runStatuses.includes(status) ? status : "Не проверено") ===
+        statusFilter
+      );
+    });
+  }
+  const hasMatches = groups.some((group) => group.steps.some(matchesStep));
   return (
     <>
-      <div className="run-table-wrap">
-        <div
-          className="run-table"
-          style={gridStyle}
-          role="table"
-          aria-label="Результаты регресса"
-        >
-          <div className="run-table-header" style={gridStyle} role="row">
+      <div
+        className="run-table-shell"
+        role="table"
+        aria-label="Результаты регресса"
+      >
+        <div className="run-table-header-viewport" ref={headerRef}>
+          <div
+            className="run-table-header"
+            style={{ ...gridStyle, minWidth: tableMinWidth }}
+            role="row"
+          >
             <b role="columnheader">Операции/функционал</b>
             {columns.map((platform) => (
               <b role="columnheader" key={platform}>
@@ -58,83 +78,124 @@ export default function RegressionResults({
             ))}
             <b role="columnheader" aria-label="Дополнительно" />
           </div>
-          <div className="run-case-list">
-            {groups.map((group) => {
-              const testSteps = group.steps.filter(
-                (step) => step.kind !== "heading" && step.kind !== "separator",
-              );
-              const applicableSlots = testSteps.flatMap((step) =>
-                columns
-                  .filter(
-                    (platform) =>
-                      !step.platforms?.length ||
-                      step.platforms.includes(platform),
-                  )
-                  .map((platform) =>
-                    (
-                      resultByCasePlatform.get(`${step.id}:${platform}`)
-                        ?.status || "Не проверено"
-                    ).trim(),
-                  ),
-              );
-              const isAllSuccessful =
-                applicableSlots.length > 0 &&
-                applicableSlots.every(
-                  (status) => runStatusTone[status] === "success",
+        </div>
+        <div
+          className="run-table-wrap"
+          onScroll={(event) => {
+            if (headerRef.current)
+              headerRef.current.scrollLeft = event.currentTarget.scrollLeft;
+          }}
+        >
+          <div
+            className="run-table"
+            style={{ ...gridStyle, minWidth: tableMinWidth }}
+          >
+            <div className="run-case-list">
+              {groups.map((group) => {
+                const testSteps = group.steps.filter(
+                  (step) =>
+                    step.kind !== "heading" && step.kind !== "separator",
                 );
-              const collapsed =
-                isAllSuccessful && !expandedCompletedGroups.has(group.id);
-              return (
-                <section
-                  className={`run-group ${collapsed ? "run-group-collapsed" : ""}`}
-                  key={`${selected.id}-${group.id}`}
-                  role="rowgroup"
-                >
-                  <div className="run-group-heading">
-                    {isAllSuccessful ? (
-                      <button
-                        type="button"
-                        className="run-group-title-toggle"
-                        aria-expanded={!collapsed}
-                        onClick={() => {
-                          setExpandedCompletedGroups((current) => {
-                            const next = new Set(current);
-                            if (collapsed) next.add(group.id);
-                            else next.delete(group.id);
-                            return next;
-                          });
-                        }}
-                      >
-                        <h3>{group.title}</h3>
-                      </button>
-                    ) : (
-                      <div className="run-group-title-toggle run-group-title-static">
-                        <h3>{group.title}</h3>
-                      </div>
-                    )}
-                    {group.note?.trim() && (
-                      <button
-                        type="button"
-                        className="case-comment-indicator run-comment-indicator"
-                        aria-label={`Показать комментарий к тесту «${group.title}»`}
-                        title="Показать комментарий"
-                        onClick={() => setViewingComment(group)}
-                      >
-                        i
-                      </button>
-                    )}
-                    {isAllSuccessful && (
-                      <span className="run-group-complete-label">Успешно</span>
-                    )}
-                  </div>
-                  {!collapsed &&
-                    group.steps.map((step, index) => {
+                const applicableSlots = testSteps.flatMap((step) =>
+                  columns
+                    .filter(
+                      (platform) =>
+                        !step.platforms?.length ||
+                        step.platforms.includes(platform),
+                    )
+                    .map((platform) =>
+                      (
+                        resultByCasePlatform.get(`${step.id}:${platform}`)
+                          ?.status || "Не проверено"
+                      ).trim(),
+                    ),
+                );
+                const isAllSuccessful =
+                  applicableSlots.length > 0 &&
+                  applicableSlots.every(
+                    (status) => runStatusTone[status] === "success",
+                  );
+                const collapsed =
+                  !statusFilter &&
+                  isAllSuccessful &&
+                  !expandedCompletedGroups.has(group.id);
+                const matchingSteps = group.steps.map(matchesStep);
+                function isVisibleStructure(step, index) {
+                  if (!statusFilter) return true;
+                  if (step.kind === "heading") {
+                    const nextHeading = group.steps.findIndex(
+                      (item, next) => next > index && item.kind === "heading",
+                    );
+                    return matchingSteps
+                      .slice(
+                        index + 1,
+                        nextHeading === -1 ? undefined : nextHeading,
+                      )
+                      .some(Boolean);
+                  }
+                  return (
+                    matchingSteps.slice(0, index).some(Boolean) &&
+                    matchingSteps.slice(index + 1).some(Boolean)
+                  );
+                }
+                return (
+                  <section
+                    className={`run-group ${collapsed ? "run-group-collapsed" : ""}`}
+                    key={`${selected.id}-${group.id}`}
+                    role="rowgroup"
+                    hidden={
+                      Boolean(statusFilter) && !matchingSteps.some(Boolean)
+                    }
+                  >
+                    <div className="run-group-heading">
+                      {isAllSuccessful ? (
+                        <button
+                          type="button"
+                          className="run-group-title-toggle"
+                          aria-expanded={!collapsed}
+                          onClick={() => {
+                            setExpandedCompletedGroups((current) => {
+                              const next = new Set(current);
+                              if (collapsed) next.add(group.id);
+                              else next.delete(group.id);
+                              return next;
+                            });
+                          }}
+                        >
+                          <h3>{group.title}</h3>
+                        </button>
+                      ) : (
+                        <div className="run-group-title-toggle run-group-title-static">
+                          <h3>{group.title}</h3>
+                        </div>
+                      )}
+                      {group.note?.trim() && (
+                        <button
+                          type="button"
+                          className="case-comment-indicator run-comment-indicator"
+                          aria-label={`Показать комментарий к тесту «${group.title}»`}
+                          title="Показать комментарий"
+                          onClick={() => setViewingComment(group)}
+                        >
+                          i
+                        </button>
+                      )}
+                      {isAllSuccessful && (
+                        <span className="run-group-complete-label">
+                          Успешно
+                        </span>
+                      )}
+                    </div>
+                    {group.steps.map((step, index) => {
                       if (step.kind === "heading")
                         return (
                           <div
                             className="run-table-structural run-subheading"
                             role="row"
                             key={step.id || `${group.id}-${index}`}
+                            hidden={
+                              collapsed || !isVisibleStructure(step, index)
+                            }
                           >
                             {step.title}
                           </div>
@@ -145,6 +206,9 @@ export default function RegressionResults({
                             className="run-table-structural run-divider-row"
                             role="row"
                             key={step.id || `${group.id}-${index}`}
+                            hidden={
+                              collapsed || !isVisibleStructure(step, index)
+                            }
                           >
                             <hr className="catalog-divider" />
                           </div>
@@ -177,6 +241,10 @@ export default function RegressionResults({
                           style={gridStyle}
                           role="row"
                           key={step.id || `${group.id}-${index}`}
+                          hidden={
+                            collapsed ||
+                            Boolean(statusFilter && !matchingSteps[index])
+                          }
                         >
                           <div className="run-table-step" role="cell">
                             <span className="catalog-step-number run-table-step-number">
@@ -322,12 +390,16 @@ export default function RegressionResults({
                         </div>
                       );
                     })}
-                </section>
-              );
-            })}
+                  </section>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
+      {statusFilter && !hasMatches && (
+        <div className="empty-filter">Нет шагов с выбранным статусом.</div>
+      )}
       {viewingComment && (
         <div
           className="modal-backdrop"

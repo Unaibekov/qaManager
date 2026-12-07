@@ -15,8 +15,27 @@
   --status-neutral: #94a8c8;
 
   /* Shared UI tokens */
-  --font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-display: "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+  --font-xs: 0.8125rem;
+  --font-sm: 0.875rem;
+  --font-ui: 0.9375rem;
+  --font-base: clamp(1rem, 0.96rem + 0.1vw, 1.125rem);
+  --font-lg: clamp(1.125rem, 1rem + 0.2vw, 1.25rem);
+  --font-xl: clamp(1.375rem, 1.25rem + 0.2vw, 1.5rem);
+  --font-page: clamp(1.75rem, 1.5rem + 0.4vw, 2rem);
+  --font-metric: clamp(1.75rem, 1.5rem + 0.5vw, 2.25rem);
+  --line-body: 1.5;
+  --line-ui: 1.4;
+  --layout-sidebar: clamp(14.5rem, 17vw, 18rem);
+  --layout-content: 104rem;
+  --layout-wide-content: 120rem;
+  --layout-gutter: clamp(1rem, 2.2vw, 2.75rem);
+  --layout-gap: clamp(0.65rem, 0.9vw, 1.15rem);
+  --layout-heading: clamp(1.6rem, 1.25rem + 0.7vw, 2.15rem);
+  --layout-control: clamp(2.25rem, 2rem + 0.3vw, 2.6rem);
+  --layout-platform: clamp(11.5rem, 11vw, 12.5rem);
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;

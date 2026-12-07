@@ -45,6 +45,7 @@ export default function RegressionManager({
   const [runMenuOpen, setRunMenuOpen] = useState(false);
   const runMenuRef = useRef(null);
   const [results, setResults] = useState([]);
+  const [statusFilter, setStatusFilter] = useState(null);
   const [resultsLoading, setResultsLoading] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [editRunOpen, setEditRunOpen] = useState(false);
@@ -62,6 +63,9 @@ export default function RegressionManager({
   const [error, setError] = useState("");
   const selected =
     visibleRuns.find((run) => run.id === selectedId) || visibleRuns[0] || null;
+  useEffect(() => {
+    setStatusFilter(null);
+  }, [selected?.id]);
   useEffect(() => {
     if (!catalogs.some((catalog) => catalog.id === runCatalog))
       setRunCatalog(
@@ -706,9 +710,16 @@ export default function RegressionManager({
               </div>
               <div className="run-summary">
                 {runStatuses.map((status, index) => (
-                  <div
-                    className={`run-summary-card run-summary-${index}`}
+                  <button
+                    type="button"
+                    className={`run-summary-card run-summary-${index} ${statusFilter === status ? "is-active" : ""}`}
                     key={status}
+                    aria-pressed={statusFilter === status}
+                    onClick={() =>
+                      setStatusFilter((current) =>
+                        current === status ? null : status,
+                      )
+                    }
                   >
                     <span>{status}</span>
                     <b>{counts[status] || 0}</b>
@@ -720,9 +731,18 @@ export default function RegressionManager({
                         : 0}
                       %
                     </small>
-                  </div>
+                  </button>
                 ))}
               </div>
+              {statusFilter && (
+                <button
+                  type="button"
+                  className="button button-secondary run-filter-reset"
+                  onClick={() => setStatusFilter(null)}
+                >
+                  Сбросить фильтр
+                </button>
+              )}
             </div>
             <div className="run-test-panel">
               <RegressionResults
@@ -730,6 +750,7 @@ export default function RegressionManager({
                 groups={runGroups}
                 results={results}
                 selected={selected}
+                statusFilter={statusFilter}
                 onSave={saveResult}
                 onSaveGroup={saveGroupResults}
               />
