@@ -17,12 +17,11 @@ export default function RegressionResults({
   const [expandedCompletedGroups, setExpandedCompletedGroups] = useState(
     () => new Set(),
   );
-  const [manuallyCollapsedGroups, setManuallyCollapsedGroups] = useState(
-    () => new Set(),
-  );
   const [viewingComment, setViewingComment] = useState(null);
   const resultByCasePlatform = new Map(
-    results.map((result) => [`${result.caseId}:${result.platform}`, result]),
+    results
+      .filter((result) => result.regressionId === selected.id)
+      .map((result) => [`${result.caseId}:${result.platform}`, result]),
   );
   if (!groups.length)
     return <div className="empty-filter">В регрессе пока нет тестов.</div>;
@@ -84,8 +83,7 @@ export default function RegressionResults({
                   (status) => runStatusTone[status] === "success",
                 );
               const collapsed =
-                manuallyCollapsedGroups.has(group.id) ||
-                (isAllSuccessful && !expandedCompletedGroups.has(group.id));
+                isAllSuccessful && !expandedCompletedGroups.has(group.id);
               return (
                 <section
                   className={`run-group ${collapsed ? "run-group-collapsed" : ""}`}
@@ -93,35 +91,27 @@ export default function RegressionResults({
                   role="rowgroup"
                 >
                   <div className="run-group-heading">
-                    <button
-                      type="button"
-                      className="run-group-title-toggle"
-                      aria-expanded={!collapsed}
-                      onClick={() => {
-                        if (collapsed) {
-                          setManuallyCollapsedGroups((current) => {
-                            const next = new Set(current);
-                            next.delete(group.id);
-                            return next;
-                          });
-                          if (isAllSuccessful)
-                            setExpandedCompletedGroups((current) =>
-                              new Set(current).add(group.id),
-                            );
-                        } else if (isAllSuccessful)
+                    {isAllSuccessful ? (
+                      <button
+                        type="button"
+                        className="run-group-title-toggle"
+                        aria-expanded={!collapsed}
+                        onClick={() => {
                           setExpandedCompletedGroups((current) => {
                             const next = new Set(current);
-                            next.delete(group.id);
+                            if (collapsed) next.add(group.id);
+                            else next.delete(group.id);
                             return next;
                           });
-                        else
-                          setManuallyCollapsedGroups((current) =>
-                            new Set(current).add(group.id),
-                          );
-                      }}
-                    >
-                      <h3>{group.title}</h3>
-                    </button>
+                        }}
+                      >
+                        <h3>{group.title}</h3>
+                      </button>
+                    ) : (
+                      <div className="run-group-title-toggle run-group-title-static">
+                        <h3>{group.title}</h3>
+                      </div>
+                    )}
                     {group.note?.trim() && (
                       <button
                         type="button"
@@ -227,11 +217,17 @@ export default function RegressionResults({
                                   options={runStatuses}
                                   label={`${platform}, ${step.title}`}
                                   disabled={selected.status !== "active"}
-                                  onChange={(nextStatus) =>
-                                    onSave(step, platform, {
+                                  onChange={async (nextStatus) => {
+                                    const saved = await onSave(step, platform, {
                                       status: nextStatus,
-                                    })
-                                  }
+                                    });
+                                    if (saved && nextStatus !== "Успешно")
+                                      setExpandedCompletedGroups((current) => {
+                                        const next = new Set(current);
+                                        next.delete(group.id);
+                                        return next;
+                                      });
+                                  }}
                                   onMarkAll={() =>
                                     onSaveGroup(
                                       group.steps.filter(

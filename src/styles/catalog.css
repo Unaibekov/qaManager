@@ -553,9 +553,9 @@
 }
 
 .catalog-selector-card {
-  padding: 15px;
-  border-color: var(--border-default);
-  background: var(--bg-secondary);
+  padding: 0;
+  border: 0;
+  background: transparent;
   box-shadow: none;
 }
 
@@ -567,8 +567,8 @@
 .catalog-tab-item {
   position: relative;
   display: flex;
-  min-width: 205px;
-  max-width: 300px;
+  flex: 1 1 calc((100% - 45px) / 6);
+  min-width: 180px;
 }
 .catalog-tab {
   width: 100%;
@@ -604,19 +604,18 @@
     0 0 16px rgb(38 218 239 / 7%);
 }
 .catalog-tab b {
-  overflow: hidden;
   color: inherit;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 650;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .catalog-tab.active b {
   color: var(--accent-cyan);
 }
 .catalog-tab small {
   color: #8298b9;
-  font-size: 10px;
+  font-size: 12px;
 }
 .catalog-edit-button {
   position: absolute;

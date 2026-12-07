@@ -76,6 +76,55 @@
   grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 12px;
 }
+.history-page-heading {
+  flex-direction: row;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.history-view-switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background: #111b31;
+}
+.history-view-button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.history-view-button:hover,
+.history-view-button.active {
+  background: #223451;
+  color: var(--accent-cyan);
+}
+.history-view-button:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+.history-view-button svg {
+  width: 18px;
+  height: 18px;
+}
+.history-run-list.is-list {
+  grid-template-columns: minmax(0, 1fr);
+}
+.history-run-list.is-list .history-run-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .history-run-list.is-list .history-run-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 .history-run-card {
   display: grid;
   gap: 8px;
@@ -154,6 +203,30 @@
 .run-tools .button-secondary:hover {
   border-color: var(--accent-cyan);
   color: var(--accent-cyan);
+}
+.run-header-actions .run-header-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  padding: 0;
+}
+.run-header-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.run-header-download {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.run-header-download svg {
+  width: 18px;
+  height: 18px;
+}
+.run-header-actions .run-header-icon.is-published {
+  border-color: var(--status-success);
+  color: var(--status-success);
 }
 .run-completion-heading {
   color: #a9bdd8;
@@ -266,6 +339,12 @@
 }
 .run-group-title-toggle:hover h3 {
   color: var(--accent-cyan);
+}
+.run-group-title-static {
+  cursor: default;
+}
+.run-group-title-static:hover h3 {
+  color: var(--text-primary);
 }
 .run-comment-indicator {
   flex: 0 0 22px;
@@ -611,11 +690,11 @@
   border-top: 0;
 }
 .run-table-structural.run-divider-row {
-  height: 17px;
-  margin: 1px 12px;
-  padding: 0;
+  height: 19px;
+  margin: 0;
+  padding: 0 12px;
   border: 0;
-  background: transparent;
+  background: #111b31;
 }
 .run-divider-row .catalog-divider {
   height: 1px;

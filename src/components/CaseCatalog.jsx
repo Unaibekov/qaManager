@@ -4,6 +4,7 @@ import EmptyState from "./common/EmptyState.jsx";
 import { makeId, repository } from "../services/database.js";
 import { useAppDialog } from "./AppDialog.jsx";
 import { fileAsDataUrl } from "../utils/files.js";
+import { formatTestCount } from "../utils/format.js";
 import { useAuth } from "../features/auth/useAuth.js";
 
 const blankStep = () => ({ id: makeId(), title: "", platforms: [] });
@@ -460,12 +461,11 @@ export default function CaseCatalog({
               >
                 <b>{catalog.label}</b>
                 <small>
-                  {
+                  {formatTestCount(
                     cases.filter(
                       (testCase) => testCase.catalogType === catalog.id,
-                    ).length
-                  }{" "}
-                  тестов
+                    ).length,
+                  )}
                 </small>
               </button>
               {canEdit && (
@@ -519,11 +519,7 @@ export default function CaseCatalog({
       </div>
       {catalogCases.length === 0 ? (
         <div className="panel catalog-empty-panel">
-          <EmptyState
-            icon="☷"
-            title="В этом каталоге пока нет тестов"
-            text="Добавьте первую проверку в каталог."
-          />
+          <EmptyState icon="☷" title="В этом каталоге пока нет тестов" />
         </div>
       ) : (
         <div className="case-list">

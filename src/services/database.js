@@ -3,7 +3,7 @@ import {
   catalogTypeFromPlatforms,
   groupCaseRecords,
 } from "./caseModel.js";
-import { requireAdmin } from "../features/auth/permissions.js";
+import { requireAdmin, SESSION_KEY } from "../features/auth/permissions.js";
 
 const DB_NAME = "qa-regression-manager";
 const DB_VERSION = 3;
@@ -212,7 +212,13 @@ export const repository = {
   },
   async getRegressions() {
     const runs = await all(STORES.regressions);
-    const cleaned = runs.map((run) => {
+    const visible =
+      sessionStorage.getItem(SESSION_KEY) === "admin"
+        ? runs
+        : runs.filter(
+            (run) => run.status === "completed" && run.isPublished === true,
+          );
+    const cleaned = visible.map((run) => {
       const cases = run.cases || [];
       const platforms = cases.flatMap(
         (item) =>
@@ -259,14 +265,41 @@ export const repository = {
   async getResults(regressionId) {
     const db = await database();
     return new Promise((resolve, reject) => {
-      const tx = db.transaction(STORES.results, "readonly");
-      const store = tx.objectStore(STORES.results);
-      const request = store.index("regressionId").getAll(regressionId);
-      request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error);
-      tx.onabort = () =>
+      const tx = db.transaction(
+        [STORES.results, STORES.regressions],
+        "readonly",
+      );
+      const runRequest = tx.objectStore(STORES.regressions).get(regressionId);
+      let results;
+      let error;
+      runRequest.onsuccess = () => {
+        const run = runRequest.result;
+        if (
+          sessionStorage.getItem(SESSION_KEY) !== "admin" &&
+          (!run || run.status !== "completed" || run.isPublished !== true)
+        ) {
+          error = new Error("Результаты регресса недоступны.");
+          tx.abort();
+          return;
+        }
+        const request = tx
+          .objectStore(STORES.results)
+          .index("regressionId")
+          .getAll(regressionId);
+        request.onsuccess = () => {
+          results = request.result;
+        };
+      };
+      tx.oncomplete = () => resolve(results);
+      tx.onerror = () =>
         reject(
           tx.error || new Error("Не удалось загрузить результаты регресса."),
+        );
+      tx.onabort = () =>
+        reject(
+          error ||
+            tx.error ||
+            new Error("Не удалось загрузить результаты регресса."),
         );
     });
   },
@@ -718,6 +751,7 @@ export const repository = {
     });
   },
   async getBackup() {
+    requireAdmin();
     const db = await database();
     const snapshot = await new Promise((resolve, reject) => {
       const tx = db.transaction(Object.values(STORES), "readonly");

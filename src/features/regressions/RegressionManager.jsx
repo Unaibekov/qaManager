@@ -4,6 +4,7 @@ import { useAppDialog } from "../../components/AppDialog.jsx";
 import EmptyState from "../../components/common/EmptyState.jsx";
 import { makeId, repository } from "../../services/database.js";
 import { executionGroups } from "../../services/caseModel.js";
+import { formatTestCount } from "../../utils/format.js";
 import {
   runStatuses,
   runPlatformOptions,
@@ -21,9 +22,13 @@ export default function RegressionManager({
   dataReady,
 }) {
   const { confirm: showConfirm } = useAppDialog();
+  const { canEdit } = useAuth();
   const [historyDetailOpen, setHistoryDetailOpen] = useState(false);
+  const [historyView, setHistoryView] = useState("grid");
   const visibleRuns = regressions.filter((run) =>
-    historyOnly ? run.status === "completed" : run.status === "active",
+    historyOnly
+      ? run.status === "completed" && (canEdit || run.isPublished === true)
+      : canEdit && run.status === "active",
   );
   const selectionMode = historyOnly ? "history" : "active";
   const selectionStorageKey = `qa-manager-selected-${selectionMode}-regression`;
@@ -34,7 +39,6 @@ export default function RegressionManager({
   const selectedId = selectedIds[selectionMode] || null;
   const selectedIdRef = useRef(selectedId);
   selectedIdRef.current = selectedId;
-  const { canEdit } = useAuth();
   function setSelectedId(id) {
     setSelectedIds((current) => ({ ...current, [selectionMode]: id }));
   }
@@ -54,6 +58,7 @@ export default function RegressionManager({
   );
   const [runPlatforms, setRunPlatforms] = useState([]);
   const [busy, setBusy] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState("");
   const selected =
     visibleRuns.find((run) => run.id === selectedId) || visibleRuns[0] || null;
@@ -71,8 +76,8 @@ export default function RegressionManager({
     if (!dataReady) return;
     const runs = regressions.filter((run) =>
       selectionMode === "history"
-        ? run.status === "completed"
-        : run.status === "active",
+        ? run.status === "completed" && (canEdit || run.isPublished === true)
+        : canEdit && run.status === "active",
     );
     if (
       (!selectedId && runs.length) ||
@@ -83,13 +88,13 @@ export default function RegressionManager({
         [selectionMode]: runs[0]?.id || null,
       }));
     }
-  }, [dataReady, selectionMode, selectedId, regressions]);
+  }, [dataReady, selectionMode, selectedId, regressions, canEdit]);
   useEffect(() => {
     if (selectedId) localStorage.setItem(selectionStorageKey, selectedId);
     else localStorage.removeItem(selectionStorageKey);
   }, [selectionStorageKey, selectedId]);
   useEffect(() => {
-    if (!selectedId) {
+    if (!selected?.id) {
       setResults([]);
       setResultsLoading(false);
       return undefined;
@@ -97,7 +102,7 @@ export default function RegressionManager({
     let cancelled = false;
     setResultsLoading(true);
     repository
-      .getResults(selectedId)
+      .getResults(selected.id)
       .then((items) => {
         if (!cancelled) setResults(items);
       })
@@ -110,7 +115,7 @@ export default function RegressionManager({
     return () => {
       cancelled = true;
     };
-  }, [selectedId]);
+  }, [selected?.id]);
   useEffect(() => {
     if (!runMenuOpen) return undefined;
     const closeOnOutsideClick = (event) => {
@@ -241,6 +246,7 @@ export default function RegressionManager({
     const updated = {
       ...selected,
       status: "completed",
+      isPublished: false,
       completedAt: new Date().toISOString(),
     };
     try {
@@ -249,6 +255,29 @@ export default function RegressionManager({
       setSelectedId(null);
     } catch (finishError) {
       setError(`Не удалось завершить регресс: ${finishError.message}`);
+    }
+  }
+  async function togglePublication() {
+    if (!canEdit || !selected || selected.status !== "completed" || busy)
+      return;
+    const published = selected.isPublished === true;
+    if (
+      !(await showConfirm(
+        published
+          ? `Снять с публикации результаты регресса «${selected.name}»?`
+          : `Опубликовать результаты регресса «${selected.name}» для гостей?`,
+      ))
+    )
+      return;
+    setBusy(true);
+    setError("");
+    try {
+      await repository.saveRegression({ ...selected, isPublished: !published });
+      setRegressions(await repository.getRegressions());
+    } catch (publishError) {
+      setError(`Не удалось изменить публикацию: ${publishError.message}`);
+    } finally {
+      setBusy(false);
     }
   }
   function openEditRun() {
@@ -324,11 +353,76 @@ export default function RegressionManager({
     setError("");
     setCreateOpen(true);
   }
+  async function exportExcel() {
+    if (!canEdit || !selected || selected.status !== "completed" || exporting)
+      return;
+    setExporting(true);
+    setError("");
+    try {
+      const { exportRegressionExcel } =
+        await import("./regressionExcelExport.js");
+      await exportRegressionExcel(selected);
+    } catch (exportError) {
+      setError(`Не удалось экспортировать регресс: ${exportError.message}`);
+    } finally {
+      setExporting(false);
+    }
+  }
   if (historyOnly && !historyDetailOpen)
     return (
       <>
-        <div className="regressions-page-heading">
+        <div className="regressions-page-heading history-page-heading">
           <h1>История регрессов</h1>
+          <div
+            className="history-view-switch"
+            role="group"
+            aria-label="Вид истории"
+          >
+            <button
+              type="button"
+              className={`history-view-button ${historyView === "grid" ? "active" : ""}`}
+              aria-label="Показать карточками"
+              title="Карточки"
+              aria-pressed={historyView === "grid"}
+              onClick={() => setHistoryView("grid")}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </svg>
+            </button>
+            <button
+              type="button"
+              className={`history-view-button ${historyView === "list" ? "active" : ""}`}
+              aria-label="Показать списком"
+              title="Список"
+              aria-pressed={historyView === "list"}
+              onClick={() => setHistoryView("list")}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M9 6h12M9 12h12M9 18h12" />
+                <path d="M4 6h.01M4 12h.01M4 18h.01" strokeWidth="3" />
+              </svg>
+            </button>
+          </div>
         </div>
         {!dataReady ? (
           <div className="panel run-details-panel run-loading-panel">
@@ -338,7 +432,9 @@ export default function RegressionManager({
             </div>
           </div>
         ) : visibleRuns.length ? (
-          <div className="history-run-list">
+          <div
+            className={`history-run-list ${historyView === "list" ? "is-list" : ""}`}
+          >
             {visibleRuns.map((run) => (
               <button
                 type="button"
@@ -475,24 +571,111 @@ export default function RegressionManager({
                   </div>
                   <p>
                     {new Date(selected.createdAt).toLocaleString("ru-RU")} ·{" "}
-                    {(selected.cases || []).length} тестов
+                    {formatTestCount((selected.cases || []).length)}
                   </p>
                 </div>
                 <div className="run-header-actions">
                   {historyOnly && (
                     <button
-                      className="button button-secondary"
+                      type="button"
+                      className="button button-secondary run-header-icon"
+                      aria-label="К списку регрессов"
+                      title="К списку регрессов"
                       onClick={() => setHistoryDetailOpen(false)}
                     >
-                      К списку регрессов
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M19 12H5m7-7-7 7 7 7" />
+                      </svg>
                     </button>
                   )}
+                  {historyOnly &&
+                    canEdit &&
+                    selected.status === "completed" && (
+                      <button
+                        type="button"
+                        className="button button-secondary run-header-download"
+                        title="Скачать результаты"
+                        disabled={exporting}
+                        onClick={exportExcel}
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3" />
+                        </svg>
+                        {exporting ? "Скачивание…" : "Скачать"}
+                      </button>
+                    )}
                   {canEdit && (
                     <button
-                      className="button button-secondary finish-button"
+                      type="button"
+                      className={`button button-secondary finish-button ${historyOnly ? "run-header-icon" : ""}`}
+                      aria-label={
+                        historyOnly ? "Редактировать регресс" : undefined
+                      }
+                      title={historyOnly ? "Редактировать регресс" : undefined}
                       onClick={openEditRun}
                     >
-                      Редактировать
+                      {historyOnly ? (
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+                        </svg>
+                      ) : (
+                        "Редактировать"
+                      )}
+                    </button>
+                  )}
+                  {canEdit && selected.status === "completed" && (
+                    <button
+                      type="button"
+                      className={`button button-secondary run-header-icon ${selected.isPublished === true ? "is-published" : ""}`}
+                      aria-label={
+                        selected.isPublished === true
+                          ? "Снять с публикации"
+                          : "Опубликовать результаты"
+                      }
+                      title={
+                        selected.isPublished === true
+                          ? "Снять с публикации"
+                          : "Опубликовать результаты"
+                      }
+                      aria-pressed={selected.isPublished === true}
+                      disabled={busy}
+                      onClick={togglePublication}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m5 12 4 4L19 6" />
+                      </svg>
                     </button>
                   )}
                   {canEdit && !historyOnly && selected.status === "active" && (
@@ -543,6 +726,7 @@ export default function RegressionManager({
             </div>
             <div className="run-test-panel">
               <RegressionResults
+                key={selected.id}
                 groups={runGroups}
                 results={results}
                 selected={selected}
@@ -688,7 +872,7 @@ export default function RegressionManager({
                         value={catalog.id}
                         disabled={!count}
                       >
-                        {catalog.label} · {count} тестов
+                        {catalog.label} · {formatTestCount(count)}
                       </option>
                     );
                   })}

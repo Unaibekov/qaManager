@@ -37,10 +37,11 @@ export default function KnowledgeBase() {
       .then((saved) => {
         if (cancelled) return;
         const value = saved?.value || {};
-        const savedTabs =
-          Array.isArray(value.tabs) && value.tabs.length
-            ? value.tabs
-            : defaultTabs;
+        const savedTabs = Array.isArray(value.tabs)
+          ? value.tabs
+          : Array.isArray(value.entries) && value.entries.length
+            ? defaultTabs
+            : [];
         setTabs(savedTabs);
         setEntries(Array.isArray(value.entries) ? value.entries : []);
         setActiveTab(
@@ -96,7 +97,6 @@ export default function KnowledgeBase() {
   async function removeTab(tab) {
     if (!canEdit) return;
     if (
-      tabDrafts.length <= 1 ||
       !(await showConfirm(`Удалить вкладку «${tab.label}»?`, "Удалить вкладку"))
     )
       return;
@@ -370,30 +370,35 @@ export default function KnowledgeBase() {
           </div>
         )}
       </div>
-      <div
-        className="knowledge-tabs-bar"
-        role="tablist"
-        aria-label="Разделы базы знаний"
-        onWheel={(event) => {
-          if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-            event.currentTarget.scrollLeft += event.deltaY;
-            event.preventDefault();
-          }
-        }}
-      >
-        {tabs.map((tab) => (
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === tab.id}
-            className={`knowledge-tab ${activeTab === tab.id ? "active" : ""}`}
-            key={tab.id}
-            onClick={() => setActiveTab(tab.id)}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+      {tabs.length > 0 && (
+        <div
+          className="knowledge-tabs-bar"
+          role="tablist"
+          aria-label="Разделы базы знаний"
+          onWheel={(event) => {
+            if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+              event.currentTarget.scrollLeft += event.deltaY;
+              event.preventDefault();
+            }
+          }}
+        >
+          {tabs.map((tab) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              className={`knowledge-tab ${activeTab === tab.id ? "active" : ""}`}
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      )}
+      {loaded && tabs.length === 0 && (
+        <div className="knowledge-empty">В базе знаний пока нет разделов.</div>
+      )}
       {activeTab && (
         <section
           className="knowledge-content"
@@ -550,7 +555,6 @@ export default function KnowledgeBase() {
                     <button
                       type="button"
                       className="button button-danger"
-                      disabled={tabDrafts.length <= 1}
                       onClick={() => removeTab(tab)}
                     >
                       Удалить

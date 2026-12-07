@@ -3,6 +3,7 @@ import CaseCatalog from "./components/CaseCatalog.jsx";
 
 import { useAppData } from "./hooks/useAppData.js";
 import LoginPage from "./features/auth/LoginPage.jsx";
+import ChangePasswordDialog from "./features/auth/ChangePasswordDialog.jsx";
 import { useAuth } from "./features/auth/useAuth.js";
 import KnowledgeBase from "./features/knowledge/KnowledgeBase.jsx";
 import ImportExportPage from "./features/transfer/ImportExportPage.jsx";
@@ -48,6 +49,7 @@ function AdminApp() {
   const [page, setPage] = useState("cases");
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [search, setSearch] = useState("");
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
   const {
     cases,
     setCases,
@@ -85,7 +87,10 @@ function AdminApp() {
         </div>
         <nav aria-label={"Основная навигация"}>
           {navigation
-            .filter((item) => canEdit || item.id !== "transfer")
+            .filter(
+              (item) =>
+                canEdit || !["transfer", "regressions"].includes(item.id),
+            )
             .map((item) => (
               <button
                 key={item.id}
@@ -126,6 +131,20 @@ function AdminApp() {
               </span>
             )}
           </div>
+          {canEdit && (
+            <button
+              type="button"
+              className="nav-item"
+              title="Изменить пароль"
+              aria-label="Изменить пароль"
+              onClick={() => setPasswordDialogOpen(true)}
+            >
+              <span className="nav-icon" aria-hidden="true">
+                ⚿
+              </span>
+              Изменить пароль
+            </button>
+          )}
           <button
             type="button"
             className="nav-item sidebar-collapse-button"
@@ -155,7 +174,12 @@ function AdminApp() {
           {notice && (
             <div className="notice" role="status">
               <span>{notice}</span>
-              <button onClick={() => setNotice("")}>Г—</button>
+              <button
+                aria-label="Закрыть уведомление"
+                onClick={() => setNotice("")}
+              >
+                ×
+              </button>
             </div>
           )}
           {!dataReady ? (
@@ -200,7 +224,7 @@ function AdminApp() {
               catalogs={catalogs}
               setCatalogs={setCatalogs}
             />
-          ) : page === "regressions" || page === "history" ? (
+          ) : (page === "regressions" && canEdit) || page === "history" ? (
             <RegressionManager
               cases={cases}
               catalogs={catalogs}
@@ -212,10 +236,10 @@ function AdminApp() {
           ) : (
             <div className="panel placeholder-panel">
               <EmptyState
-                icon="в—·"
-                title="РЎРѕР·РґР°Р№С‚Рµ РїРµСЂРІС‹Р№ СЂРµРіСЂРµСЃСЃ"
-                text="РќРѕРІС‹Р№ СЂРµРіСЂРµСЃСЃ СЃРѕС…СЂР°РЅРёС‚ СЃРЅРёРјРѕРє С‚РµСЃС‚РѕРІ, С‡С‚РѕР±С‹ РёСЃС‚РѕСЂРёСЏ РЅРµ РјРµРЅСЏР»Р°СЃСЊ РїСЂРё СЂРµРґР°РєС‚РёСЂРѕРІР°РЅРёРё РєР°С‚Р°Р»РѕРіР°."
-                action="РќРѕРІС‹Р№ СЂРµРіСЂРµСЃСЃ"
+                icon="◷"
+                title="Создайте первый регресс"
+                text="Новый регресс сохранит снимок тестов, чтобы история не менялась при редактировании каталога."
+                action="Новый регресс"
                 onAction={() => setPage("regressions")}
               />
             </div>
@@ -226,12 +250,20 @@ function AdminApp() {
         <button
           type="button"
           className="scroll-top-button"
-          aria-label="РќР°РІРµСЂС…"
-          title="РќР°РІРµСЂС…"
+          aria-label="Наверх"
+          title="Наверх"
           onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         >
-          в†‘
+          ↑
         </button>
+      )}
+      {canEdit && passwordDialogOpen && (
+        <ChangePasswordDialog
+          onClose={(changed) => {
+            setPasswordDialogOpen(false);
+            if (changed) setNotice("Пароль успешно изменён.");
+          }}
+        />
       )}
     </div>
   );

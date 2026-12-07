@@ -1,3 +1,5 @@
+import { SESSION_KEY, requireAdmin } from "./permissions.js";
+
 const DB_NAME = "qa-regression-manager-auth";
 const ITERATIONS = 310000;
 
@@ -69,6 +71,15 @@ export async function hasAdminPassword() {
   return Boolean(await credential());
 }
 
+async function verifyPassword(password, saved) {
+  const actual = await derive(password, saved.salt, saved.iterations);
+  if (
+    actual.length !== saved.hash.length ||
+    !actual.every((byte, index) => byte === saved.hash[index])
+  )
+    throw new Error("Неверный текущий пароль.");
+}
+
 export async function authenticateAdmin(password) {
   if (sessionStorage.getItem(SESSION_KEY) === "guest")
     throw new Error("Сначала выйдите из гостевого режима.");
@@ -91,11 +102,56 @@ export async function authenticateAdmin(password) {
     });
     return;
   }
-  const actual = await derive(password, saved.salt, saved.iterations);
-  if (
-    actual.length !== saved.hash.length ||
-    !actual.every((byte, index) => byte === saved.hash[index])
-  )
-    throw new Error("Неверный пароль.");
+  try {
+    await verifyPassword(password, saved);
+  } catch (error) {
+    if (error.message === "Неверный текущий пароль.")
+      throw new Error("Неверный пароль.");
+    throw error;
+  }
 }
-import { SESSION_KEY } from "./permissions.js";
+
+export async function changeAdminPassword(currentPassword, newPassword) {
+  requireAdmin();
+  if (newPassword.length < 8)
+    throw new Error("Новый пароль должен содержать не менее 8 символов.");
+  const saved = await credential();
+  if (!saved) throw new Error("Пароль администратора не настроен.");
+  await verifyPassword(currentPassword, saved);
+  requireAdmin();
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const hash = await derive(newPassword, salt, ITERATIONS);
+  const replacement = {
+    salt: Array.from(salt),
+    hash: Array.from(hash),
+    iterations: ITERATIONS,
+  };
+  const db = await openAuthDatabase();
+  try {
+    await new Promise((resolve, reject) => {
+      requireAdmin();
+      const tx = db.transaction("credentials", "readwrite");
+      const store = tx.objectStore("credentials");
+      const request = store.get("admin");
+      let failure;
+      request.onsuccess = () => {
+        try {
+          requireAdmin();
+          if (JSON.stringify(request.result) !== JSON.stringify(saved))
+            throw new Error("Пароль уже изменён. Повторите попытку.");
+          store.put(replacement, "admin");
+        } catch (error) {
+          failure = error;
+          tx.abort();
+        }
+      };
+      tx.oncomplete = resolve;
+      tx.onerror = () =>
+        reject(tx.error || new Error("Не удалось изменить пароль."));
+      tx.onabort = () =>
+        reject(failure || tx.error || new Error("Изменение пароля отменено."));
+    });
+  } finally {
+    db.close();
+  }
+}
