@@ -83,7 +83,7 @@ export default function StatusPicker({
                   type="button"
                   className="status-picker-all"
                   disabled={disabled}
-                  title="Отметить все шаги этого теста как успешные"
+                  title="Отметить все кейсы этого теста как успешные"
                   onClick={() => {
                     onMarkAll();
                     setOpen(false);

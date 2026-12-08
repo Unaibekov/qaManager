@@ -103,6 +103,7 @@ body:has(.modal-backdrop) {
   font-size: 12px;
 }
 .field-label > input,
+.change-password-field input,
 .field-label > select,
 .field-label > textarea {
   min-height: 38px;
@@ -117,6 +118,7 @@ body:has(.modal-backdrop) {
   color: #7187a8;
 }
 .field-label > input:focus,
+.change-password-field input:focus,
 .field-label > select:focus,
 .field-label > textarea:focus {
   border-color: var(--accent-cyan);
@@ -207,6 +209,26 @@ body:has(.modal-backdrop) {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+.edit-modal.run-attachment-modal {
+  overflow: hidden;
+}
+.run-attachment-modal > .run-log-preview {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+.run-log-preview-heading {
+  flex: 0 0 auto;
+}
+.run-log-preview .run-log-content {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.run-attachment-modal > .run-attachment-tabs,
+.run-attachment-modal > .run-attachment-footer {
+  flex: 0 0 auto;
 }
 
 .run-attachment-modal > .modal-heading {
@@ -455,7 +477,7 @@ body:has(.modal-backdrop) {
 .run-log-open small {
   color: #8298b8;
 }
-.run-log-preview pre,
+.run-attachment-modal .run-log-content,
 .run-log-editor textarea {
   border-color: var(--border-default);
   background: #0a1322;
@@ -536,4 +558,34 @@ body:has(.modal-backdrop) {
   .modal-backdrop {
     backdrop-filter: none;
   }
+}
+.change-password-field {
+  position: relative;
+  display: block;
+}
+.change-password-field input {
+  width: 100%;
+  padding-right: 48px;
+}
+.change-password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+.change-password-toggle:hover {
+  color: var(--accent-cyan);
+}
+.change-password-toggle:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  border-radius: 5px;
 }

@@ -126,6 +126,7 @@
   }
 }
 .history-run-card {
+  position: relative;
   display: grid;
   gap: 8px;
   min-width: 0;
@@ -139,6 +140,30 @@
   transition:
     border-color 140ms ease,
     background 140ms ease;
+}
+.history-run-card.is-latest,
+.history-run-card.is-latest:hover {
+  border-color: var(--accent-cyan);
+}
+.history-run-card.is-latest .history-run-card-title {
+  padding-right: 90px;
+}
+.history-run-list.is-list .history-run-card.is-latest {
+  padding-right: 118px;
+}
+.history-run-list.is-list .history-run-card.is-latest .history-run-card-title {
+  padding-right: 0;
+}
+.history-run-latest {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgb(38 218 239 / 10%);
+  color: var(--accent-cyan);
+  font-size: 12px;
+  font-weight: 600;
 }
 .history-run-card:hover,
 .history-run-card:focus-visible {

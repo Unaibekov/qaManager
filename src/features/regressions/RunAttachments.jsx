@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useAppDialog } from "../../components/AppDialog.jsx";
 import { makeId } from "../../services/database.js";
 import { useAuth } from "../auth/useAuth.js";
+import LogViewer from "./LogViewer.jsx";
 
 export default function RunAttachments({
   attachments,
@@ -26,6 +27,7 @@ export default function RunAttachments({
   const [logFileError, setLogFileError] = useState("");
   const [savingLog, setSavingLog] = useState(false);
   const pendingLogId = useRef(null);
+  const originalLog = useRef(null);
   const [photoDragOver, setPhotoDragOver] = useState(false);
   const photos = attachments.filter(
     (item) =>
@@ -85,7 +87,7 @@ export default function RunAttachments({
   }
   async function loadLogFile(file) {
     try {
-      pendingLogId.current = null;
+      if (!originalLog.current) pendingLogId.current = null;
       setLogName(file.name || `log-${logs.length + 1}.txt`);
       setLogText(await file.text());
       setLogFileError("");
@@ -183,23 +185,25 @@ export default function RunAttachments({
   }
   async function saveLog(event) {
     event.preventDefault();
-    if (!logText.trim() || savingLog) return;
+    if (!canEdit || disabled || !logText.trim() || savingLog) return;
     setSavingLog(true);
     pendingLogId.current ||= makeId();
     try {
       const saved = await onAdd({
+        ...(originalLog.current || {}),
         id: pendingLogId.current,
         type: "log",
         name: logName.trim() || `log-${logs.length + 1}.txt`,
         content: logText,
         mimeType: "text/plain",
-        addedAt: new Date().toISOString(),
+        addedAt: originalLog.current?.addedAt || new Date().toISOString(),
       });
       if (!saved) {
         setLogFileError("Не удалось сохранить лог. Попробуйте ещё раз.");
         return;
       }
       pendingLogId.current = null;
+      originalLog.current = null;
       setLogFileError("");
       setEditingLog(false);
       setLogText("");
@@ -213,12 +217,15 @@ export default function RunAttachments({
     if (!(await showConfirm(`Удалить лог «${log.name}»?`))) return;
     if (await onRemove(log.id)) setPreview(null);
   }
-  function prettyLog(content) {
-    try {
-      return JSON.stringify(JSON.parse(content), null, 2);
-    } catch {
-      return content || "";
-    }
+  function editSavedLog(log) {
+    if (!canEdit || disabled) return;
+    originalLog.current = log;
+    pendingLogId.current = log.id;
+    setLogName(log.name || "log.txt");
+    setLogText(log.content || "");
+    setLogFileError("");
+    setPreview(null);
+    setEditingLog(true);
   }
   if (!canEdit)
     return (
@@ -266,7 +273,7 @@ export default function RunAttachments({
               {logs.map((log) => (
                 <div key={log.id}>
                   <b>{log.name}</b>
-                  <pre>{prettyLog(log.content)}</pre>
+                  <LogViewer content={log.content} />
                 </div>
               ))}
               <div className="modal-actions">
@@ -296,6 +303,8 @@ export default function RunAttachments({
           setActiveTab("comments");
           setPreview(null);
           setEditingLog(false);
+          originalLog.current = null;
+          pendingLogId.current = null;
         }}
       >
         <span aria-hidden="true">＋</span>
@@ -339,6 +348,8 @@ export default function RunAttachments({
                   setActiveTab("comments");
                   setPreview(null);
                   setEditingLog(false);
+                  originalLog.current = null;
+                  pendingLogId.current = null;
                 }}
               >
                 Комментарии
@@ -352,6 +363,8 @@ export default function RunAttachments({
                   setActiveTab("photos");
                   setPreview(null);
                   setEditingLog(false);
+                  originalLog.current = null;
+                  pendingLogId.current = null;
                 }}
               >
                 Скрины <span>{photos.length}</span>
@@ -365,6 +378,8 @@ export default function RunAttachments({
                   setActiveTab("logs");
                   setPreview(null);
                   setEditingLog(false);
+                  originalLog.current = null;
+                  pendingLogId.current = null;
                 }}
               >
                 Логи <span>{logs.length}</span>
@@ -491,6 +506,15 @@ export default function RunAttachments({
                       ← К списку логов
                     </button>
                     <b>{preview.name}</b>
+                    {!disabled && (
+                      <button
+                        type="button"
+                        className="button button-secondary"
+                        onClick={() => editSavedLog(preview)}
+                      >
+                        Редактировать
+                      </button>
+                    )}
                     <button
                       type="button"
                       className="button button-danger"
@@ -500,7 +524,7 @@ export default function RunAttachments({
                       Удалить
                     </button>
                   </div>
-                  <pre>{prettyLog(preview.content)}</pre>
+                  <LogViewer content={preview.content} />
                 </div>
               ) : (
                 <div
@@ -644,6 +668,7 @@ export default function RunAttachments({
                     className="button button-secondary"
                     onClick={() => {
                       pendingLogId.current = null;
+                      originalLog.current = null;
                       setEditingLog(false);
                     }}
                   >

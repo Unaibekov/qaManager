@@ -112,6 +112,7 @@ select {
 .field-label
   input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 .field-label textarea,
+.change-password-field input,
 .field-label select,
 .login-password input,
 .app-dialog-input {
@@ -146,7 +147,7 @@ select {
   font-variant-numeric: tabular-nums;
 }
 pre,
-.run-log-preview pre,
+.run-log-content,
 .knowledge-log-preview pre {
   font-family: var(--font-mono);
   font-size: var(--font-sm);

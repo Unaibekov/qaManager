@@ -22,6 +22,27 @@
   align-items: stretch;
   gap: 16px;
 }
+.transfer-section {
+  padding: 23px;
+}
+.transfer-section h2 {
+  margin: 0 0 20px;
+  color: var(--text-primary);
+}
+.transfer-section-actions {
+  display: grid;
+  gap: 10px;
+}
+.transfer-section-actions .button-secondary {
+  justify-content: center;
+  border-color: var(--border-default);
+  background: #17233d;
+  color: #c5d4e8;
+}
+.transfer-section-actions .button-secondary:hover {
+  border-color: var(--accent-cyan);
+  color: var(--accent-cyan);
+}
 .backup-panel,
 .archive-panel {
   padding: 23px;

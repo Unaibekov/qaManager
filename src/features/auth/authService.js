@@ -85,8 +85,8 @@ export async function authenticateAdmin(password) {
     throw new Error("Сначала выйдите из гостевого режима.");
   const saved = await credential();
   if (!saved) {
-    if (password.length < 8)
-      throw new Error("Пароль должен содержать не менее 8 символов.");
+    if (!/^\d{4}$/.test(password))
+      throw new Error("Пароль должен состоять из 4 цифр.");
     if (!globalThis.isSecureContext || !globalThis.crypto?.subtle)
       throw new Error(
         "Для авторизации необходим защищённый контекст (HTTPS или localhost) и Web Crypto API.",
@@ -113,8 +113,8 @@ export async function authenticateAdmin(password) {
 
 export async function changeAdminPassword(currentPassword, newPassword) {
   requireAdmin();
-  if (newPassword.length < 8)
-    throw new Error("Новый пароль должен содержать не менее 8 символов.");
+  if (!/^\d{4}$/.test(newPassword))
+    throw new Error("Новый пароль должен состоять из 4 цифр.");
   const saved = await credential();
   if (!saved) throw new Error("Пароль администратора не настроен.");
   await verifyPassword(currentPassword, saved);

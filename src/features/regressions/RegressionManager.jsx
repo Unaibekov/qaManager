@@ -30,6 +30,15 @@ export default function RegressionManager({
       ? run.status === "completed" && (canEdit || run.isPublished === true)
       : canEdit && run.status === "active",
   );
+  const latestRun = historyOnly
+    ? visibleRuns.reduce((latest, run) => {
+        const time = Date.parse(run.completedAt || run.createdAt) || 0;
+        const latestTime = latest
+          ? Date.parse(latest.completedAt || latest.createdAt) || 0
+          : -1;
+        return time > latestTime ? run : latest;
+      }, null)
+    : null;
   const selectionMode = historyOnly ? "history" : "active";
   const selectionStorageKey = `qa-manager-selected-${selectionMode}-regression`;
   const [selectedIds, setSelectedIds] = useState(() => ({
@@ -442,7 +451,7 @@ export default function RegressionManager({
             {visibleRuns.map((run) => (
               <button
                 type="button"
-                className="history-run-card"
+                className={`history-run-card ${run.id === latestRun?.id ? "is-latest" : ""}`}
                 key={run.id}
                 onClick={() => {
                   setSelectedId(run.id);
@@ -450,6 +459,9 @@ export default function RegressionManager({
                 }}
               >
                 <span className="history-run-card-title">{run.name}</span>
+                {run.id === latestRun?.id && (
+                  <span className="history-run-latest">Последний</span>
+                )}
                 <span className="history-run-card-date">
                   {run.completedAt
                     ? new Date(run.completedAt).toLocaleString("ru-RU")
@@ -712,13 +724,17 @@ export default function RegressionManager({
                 {runStatuses.map((status, index) => (
                   <button
                     type="button"
-                    className={`run-summary-card run-summary-${index} ${statusFilter === status ? "is-active" : ""}`}
+                    className={`run-summary-card run-summary-${index} ${statusFilter?.includes(status) ? "is-active" : ""}`}
                     key={status}
-                    aria-pressed={statusFilter === status}
+                    aria-pressed={Boolean(statusFilter?.includes(status))}
                     onClick={() =>
-                      setStatusFilter((current) =>
-                        current === status ? null : status,
-                      )
+                      setStatusFilter((current) => {
+                        const selected = current || [];
+                        const next = selected.includes(status)
+                          ? selected.filter((item) => item !== status)
+                          : [...selected, status];
+                        return next.length ? next : null;
+                      })
                     }
                   >
                     <span>{status}</span>

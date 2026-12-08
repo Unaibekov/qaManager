@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import CaseEditor from "./CaseEditor.jsx";
 import EmptyState from "./common/EmptyState.jsx";
+import CollapsibleCaseText from "./common/CollapsibleCaseText.jsx";
 import { makeId, repository } from "../services/database.js";
 import { useAppDialog } from "./AppDialog.jsx";
 import { fileAsDataUrl } from "../utils/files.js";
@@ -88,9 +89,9 @@ export default function CaseCatalog({
     if (!catalogs.some((catalog) => catalog.id === activeCatalog))
       setActiveCatalog(catalogs[0]?.id || "");
   }, [catalogs, activeCatalog]);
-  const catalogCases = cases.filter(
-    (testCase) => (testCase.catalogType || "mobile") === activeCatalog,
-  );
+  const catalogCases = cases
+    .filter((testCase) => (testCase.catalogType || "mobile") === activeCatalog)
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const query = search
     .normalize("NFKC")
     .toLocaleLowerCase("ru")
@@ -103,7 +104,7 @@ export default function CaseCatalog({
       testCase.title,
       ...(testCase.steps || [])
         .filter((step) => !isHeading(step) && !isSeparator(step))
-        .map((step) => step.title),
+        .flatMap((step) => [step.title, step.accordionContent]),
     ]
       .filter(Boolean)
       .join(" ")
@@ -217,7 +218,7 @@ export default function CaseCatalog({
       }))
       .filter((step) => step.title || isSeparator(step));
     if (!steps.some((step) => !isHeading(step) && !isSeparator(step)))
-      return setError("Добавьте хотя бы один шаг.");
+      return setError("Добавьте хотя бы один кейс.");
     setBusy(true);
     try {
       const record = {
@@ -245,7 +246,7 @@ export default function CaseCatalog({
 
   async function remove(testCase) {
     if (!canEdit) return;
-    if (!(await showConfirm("Удалить тест и все его шаги из каталога?")))
+    if (!(await showConfirm("Удалить тест и все его кейсы из каталога?")))
       return;
     try {
       await repository.deleteCase(testCase.id);
@@ -580,10 +581,23 @@ export default function CaseCatalog({
                             )}
                             <div className="catalog-step-copy">
                               <p>
-                                <HighlightMatches
-                                  text={step.title}
-                                  query={query}
-                                />
+                                {isHeading(step) ? (
+                                  <HighlightMatches
+                                    text={step.title}
+                                    query={query}
+                                  />
+                                ) : (
+                                  <CollapsibleCaseText
+                                    text={step.title}
+                                    content={step.accordionContent}
+                                    renderText={(text) => (
+                                      <HighlightMatches
+                                        text={text}
+                                        query={query}
+                                      />
+                                    )}
+                                  />
+                                )}
                               </p>
                             </div>
                           </div>
@@ -845,7 +859,7 @@ export default function CaseCatalog({
                   value={catalogFormat}
                   onChange={(event) => setCatalogFormat(event.target.value)}
                 >
-                  <option value="standard">Обычный список шагов</option>
+                  <option value="standard">Обычный список кейсов</option>
                   <option value="cft">ЦФТ — таблица операций</option>
                 </select>
               </label>

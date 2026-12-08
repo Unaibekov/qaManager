@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
 import { useAppDialog } from "../../components/AppDialog.jsx";
+import CollapsibleCaseText from "../../components/common/CollapsibleCaseText.jsx";
 import { makeId } from "../../services/database.js";
 import { fileAsDataUrl } from "../../utils/files.js";
 import { runStatuses, runStatusTone } from "./constants.js";
@@ -50,9 +51,8 @@ export default function RegressionResults({
       if (step.platforms?.length && !step.platforms.includes(platform))
         return false;
       const status = resultByCasePlatform.get(`${step.id}:${platform}`)?.status;
-      return (
-        (runStatuses.includes(status) ? status : "Не проверено") ===
-        statusFilter
+      return statusFilter.includes(
+        runStatuses.includes(status) ? status : "Не проверено",
       );
     });
   }
@@ -256,7 +256,12 @@ export default function RegressionResults({
                                     item.kind !== "separator",
                                 ).length + 1}
                             </span>
-                            <b>{step.title}</b>
+                            <b>
+                              <CollapsibleCaseText
+                                text={step.title}
+                                content={step.accordionContent}
+                              />
+                            </b>
                           </div>
                           {columns.map((platform) => {
                             if (!stepPlatforms.includes(platform))
@@ -398,7 +403,7 @@ export default function RegressionResults({
         </div>
       </div>
       {statusFilter && !hasMatches && (
-        <div className="empty-filter">Нет шагов с выбранным статусом.</div>
+        <div className="empty-filter">Нет кейсов с выбранными статусами.</div>
       )}
       {viewingComment && (
         <div

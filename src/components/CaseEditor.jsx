@@ -61,7 +61,7 @@ export default function CaseEditor({
             {catalogs.find((catalog) => catalog.id === draft.catalogType)
               ?.testFormat === "cft"
               ? "Операции"
-              : "Шаги проверки"}
+              : "Кейсы проверки"}
           </b>
           <div className="step-editor-add-actions">
             {catalogs.find((catalog) => catalog.id === draft.catalogType)
@@ -116,7 +116,7 @@ export default function CaseEditor({
                     }))
                   }
                 >
-                  Добавить шаг
+                  Добавить кейс
                 </button>
                 <button
                   type="button"
@@ -167,26 +167,68 @@ export default function CaseEditor({
                 </div>
               ) : (
                 <div className="step-editor-fields">
-                  <textarea
-                    ref={autoResizeTextarea}
-                    className={isHeading(step) ? "step-editor-subheading" : ""}
-                    aria-label={
-                      isHeading(step)
-                        ? `Текст подзаголовка ${draft.steps.slice(0, index).filter(isHeading).length + 1}`
-                        : `Текст шага ${draft.steps.slice(0, index).filter((item) => !isHeading(item) && !isSeparator(item)).length + 1}`
-                    }
-                    rows="1"
-                    value={step.title}
-                    onChange={(event) => {
-                      autoResizeTextarea(event.currentTarget);
-                      updateStep(index, { title: event.target.value });
-                    }}
-                    placeholder={
-                      isHeading(step)
-                        ? "Название раздела"
-                        : "Опишите проверяемое действие или ожидаемый результат"
-                    }
-                  />
+                  <div className="step-editor-title-row">
+                    <textarea
+                      ref={autoResizeTextarea}
+                      className={
+                        isHeading(step) ? "step-editor-subheading" : ""
+                      }
+                      aria-label={
+                        isHeading(step)
+                          ? `Текст подзаголовка ${draft.steps.slice(0, index).filter(isHeading).length + 1}`
+                          : `Текст кейса ${draft.steps.slice(0, index).filter((item) => !isHeading(item) && !isSeparator(item)).length + 1}`
+                      }
+                      rows="1"
+                      value={step.title}
+                      onChange={(event) => {
+                        autoResizeTextarea(event.currentTarget);
+                        updateStep(index, { title: event.target.value });
+                      }}
+                      placeholder={
+                        isHeading(step)
+                          ? "Название раздела"
+                          : "Опишите проверяемое действие или ожидаемый результат"
+                      }
+                    />
+                    {!isHeading(step) &&
+                      step.accordionContent === undefined && (
+                        <button
+                          type="button"
+                          className="step-accordion-add"
+                          onClick={() =>
+                            updateStep(index, { accordionContent: "" })
+                          }
+                        >
+                          + список
+                        </button>
+                      )}
+                  </div>
+                  {!isHeading(step) && step.accordionContent !== undefined && (
+                    <>
+                      <textarea
+                        ref={autoResizeTextarea}
+                        aria-label="Содержимое списка кейса"
+                        placeholder="Введите список или описание"
+                        rows="3"
+                        value={step.accordionContent}
+                        onChange={(event) => {
+                          autoResizeTextarea(event.currentTarget);
+                          updateStep(index, {
+                            accordionContent: event.target.value,
+                          });
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="case-text-toggle"
+                        onClick={() =>
+                          updateStep(index, { accordionContent: undefined })
+                        }
+                      >
+                        Удалить список
+                      </button>
+                    </>
+                  )}
                 </div>
               )}
               <div className="step-editor-actions">
@@ -215,7 +257,7 @@ export default function CaseEditor({
                       ? "Удалить подзаголовок"
                       : isSeparator(step)
                         ? "Удалить разделитель"
-                        : "Удалить шаг"
+                        : "Удалить кейс"
                   }
                   title="Удалить"
                   onClick={() =>

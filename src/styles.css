@@ -790,6 +790,7 @@ input:disabled {
   font-weight: 600;
 }
 .field-label > input,
+.change-password-field input,
 .field-label > textarea {
   width: 100%;
   padding: 9px 10px;
@@ -801,6 +802,7 @@ input:disabled {
   resize: vertical;
 }
 .field-label > input:focus,
+.change-password-field input:focus,
 .field-label > textarea:focus {
   border-color: #aaa2ed;
   box-shadow: 0 0 0 3px #f0efff;
@@ -3535,7 +3537,7 @@ input:disabled {
   display: grid;
   gap: 12px;
 }
-.run-log-preview pre {
+.run-log-content {
   max-height: 58vh;
   overflow: auto;
   margin: 0;
@@ -3550,6 +3552,73 @@ input:disabled {
     monospace;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+.json-viewer details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.text-log-line {
+  display: flex;
+  align-items: flex-start;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.text-log-line > span:last-child {
+  min-width: 0;
+}
+.text-log-fold,
+.text-log-fold-spacer {
+  flex: 0 0 1.4em;
+  width: 1.4em;
+}
+.text-log-fold {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+}
+.text-log-fold:hover {
+  color: var(--accent-cyan);
+}
+.text-log-fold:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+}
+.text-log-ellipsis {
+  color: var(--text-secondary);
+}
+.json-viewer details > summary::before {
+  content: "▸";
+  display: inline-block;
+  width: 1.2em;
+  color: var(--text-secondary);
+}
+.json-viewer details[open] > summary::before {
+  content: "▾";
+}
+.json-children {
+  padding-left: 1.4em;
+}
+.json-viewer .json-value {
+  padding-left: 1.2em;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.json-key {
+  color: #8ecbff;
+}
+.json-string {
+  color: #a7dcb8;
+}
+.json-number,
+.json-boolean,
+.json-null {
+  color: #d8b3ff;
+}
+.json-count {
+  color: var(--text-secondary);
+  font-size: 0.85em;
 }
 .run-attachment-modal > .modal-actions {
   margin-top: 18px;
@@ -3571,4 +3640,31 @@ input:disabled {
 }
 .run-group-complete-label {
   margin-left: auto;
+}
+.case-text-toggle {
+  display: block;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-cyan);
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+}
+
+.case-text-toggle:hover {
+  text-decoration: underline;
+}
+
+.case-text-toggle:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+}
+
+.case-accordion-content {
+  display: block;
+  margin-top: 8px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }

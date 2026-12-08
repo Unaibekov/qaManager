@@ -227,7 +227,10 @@
   justify-content: center;
   padding-inline: 0;
 }
-.sidebar-collapsed .brand-copy,
+.sidebar-collapsed .brand-copy {
+  display: none;
+}
+
 .sidebar-collapsed .nav-item:not(.sidebar-collapse-button),
 .sidebar-collapsed .local-status span:last-child,
 .sidebar-collapsed .sidebar-collapse-button {
@@ -366,12 +369,6 @@
   }
   .sidebar-bottom > .nav-item {
     width: auto;
-  }
-  .sidebar-collapsed .brand {
-    justify-content: flex-start;
-  }
-  .sidebar-collapsed .brand-copy {
-    display: grid;
   }
   .sidebar-collapsed .nav-item:not(.sidebar-collapse-button) {
     justify-content: flex-start;

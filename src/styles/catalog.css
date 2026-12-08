@@ -997,6 +997,45 @@
   gap: 8px;
   min-width: 0;
 }
+.step-editor-title-row {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+}
+.step-editor-title-row textarea {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--layout-control);
+}
+.case-editor-modal .step-editor-title-row .step-accordion-add {
+  flex: none;
+  align-self: flex-start;
+  margin-right: 12px;
+  height: var(--layout-control);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.85em;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.case-editor-modal .step-editor-title-row .step-accordion-add:hover {
+  color: var(--accent-cyan);
+}
+.case-editor-modal .step-editor-title-row .step-accordion-add:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 3px;
+}
+.case-editor-modal .step-editor-actions {
+  min-height: var(--layout-control);
+  align-items: center;
+}
+.case-editor-modal .step-editor-number {
+  margin-top: max(0px, calc((var(--layout-control) - 21px) / 2));
+}
 .step-editor-fields > textarea {
   width: 100%;
 }

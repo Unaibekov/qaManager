@@ -140,7 +140,7 @@ export async function exportRegressionExcel(regression) {
           chunks.push(characters.slice(i, i + 16000).join(""));
       } else chunks.push(additional);
       const row = sheet.addRow([
-        `${stepNumber}  ${step.title || ""}`,
+        `${stepNumber}  ${[step.title, step.accordionContent].filter(Boolean).join("\n\n")}`,
         ...platforms.map((platform) =>
           applicable.includes(platform)
             ? String(
@@ -163,7 +163,14 @@ export async function exportRegressionExcel(regression) {
           28,
           Math.ceil(
             Math.max(
-              String(step.title || "").length / 50,
+              [step.title, step.accordionContent].filter(Boolean).join("\n\n")
+                .length / 50,
+              (
+                [step.title, step.accordionContent]
+                  .filter(Boolean)
+                  .join("\n\n")
+                  .match(/\n/g) || []
+              ).length + 1,
               additional.length / 40,
               (additional.match(/\n/g) || []).length + 1,
             ),
